@@ -1,12 +1,13 @@
 import GameScene
 import MenuScene
+import PravilaScene
 import pygame
 import sys
 import MenuLevel
 
 # Цикл игры: окно, смена сцен, кадры.
 class GameEngine:
-    # Создаёт окно и три сцены: меню, выбор карты, симуляция.
+    # Создаёт окно и четыре сцены: меню, правила, выбор карты, симуляция.
     def __init__(self, screenx,screeny):
         self.__clock = pygame.time.Clock()  # часы pygame (в цикле не используются)
         self.__white = (255, 255, 255)  # цвет заливки кадра
@@ -17,6 +18,7 @@ class GameEngine:
         # Словарь сцен
         self.__scenes = {  # имя сцены → объект сцены
             'menu': MenuScene.MenuScene(self,self.__display),
+            'pravila': PravilaScene.PravilaScene(self, self.__display),
             'game': GameScene.GameScene(self,self.__display,),
             'Menu_game': MenuLevel.MenuLevel(self, self.__display),
         }
