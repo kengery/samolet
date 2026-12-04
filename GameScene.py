@@ -46,20 +46,36 @@ class GameScene(Class.Scene):
     def __init__(self, gameEngine, display):
         super().__init__(gameEngine)
         self.display = display  # окно pygame
-        self.kn_w = gameEngine.screenx * 0.08  # ширина обычной кнопки
-        self.kn_bolshaya = gameEngine.screenx * 0.105  # ширина «Изменить маршрут», «Высота» и «Маршрут»
-        self.kn_h = gameEngine.screeny * 0.09  # высота всех кнопок
-        self.button_izmenit = Image(gameEngine.screenx * 0.125, gameEngine.screeny * 0, gameEngine.screenx * 0.105, gameEngine.screeny * 0.09, self.display, 'image\\button1.png')  # ввод маршрута точками
-        self.button_reduce = Image(gameEngine.screenx * 0.23, gameEngine.screeny * 0, gameEngine.screenx * 0.08, gameEngine.screeny * 0.09, self.display, 'image\\reduse.png')  # медленнее
-        self.button_increase = Image(gameEngine.screenx * 0.31, gameEngine.screeny * 0, gameEngine.screenx * 0.08, gameEngine.screeny * 0.09, self.display, 'image\\increase.png')  # быстрее
-        self.button_levo = Image(gameEngine.screenx * 0.39, gameEngine.screeny * 0, gameEngine.screenx * 0.08, gameEngine.screeny * 0.09, self.display, 'image\\levo.png')  # поворот влево
-        self.button_pravo = Image(gameEngine.screenx * 0.47, gameEngine.screeny * 0, gameEngine.screenx * 0.08, gameEngine.screeny * 0.09, self.display, 'image\\pravo.png')  # поворот вправо
-        self.button_kurs = Image(gameEngine.screenx * 0.55, gameEngine.screeny * 0, gameEngine.screenx * 0.08, gameEngine.screeny * 0.09, self.display, 'image\\button1.png')  # ввод курса
-        self.button_skorost = Image(gameEngine.screenx * 0.63, gameEngine.screeny * 0, gameEngine.screenx * 0.08, gameEngine.screeny * 0.09, self.display, 'image\\button1.png')  # ввод скорости
-        self.button_visota = Image(gameEngine.screenx * 0.71, gameEngine.screeny * 0, gameEngine.screenx * 0.105, gameEngine.screeny * 0.09, self.display, 'image\\button1.png')  # ввод высоты
-        self.button_marshrut = Image(gameEngine.screenx * 0.815, gameEngine.screeny * 0, gameEngine.screenx * 0.105, gameEngine.screeny * 0.09, self.display, 'image\\button1.png')  # возврат на маршрут к своей цели
-        self.button_exit = Image(gameEngine.screenx * 0.92, gameEngine.screeny * 0, gameEngine.screenx * 0.08, gameEngine.screeny * 0.09, self.display, 'image\\bsxod.PNG')  # выход в меню
-        self.button_ozhidanie = Image(gameEngine.screenx * 0.815, gameEngine.screeny * 0.09, gameEngine.screenx * 0.105, gameEngine.screeny * 0.045, self.display, 'image\\button1.png')  # увод на овал, под «Маршрут»
+        self.kn_zazor = 3  # зазор между кнопками, пиксели
+        self.kn_x = 236  # левый край ряда, правее табличек
+        self.kn_h = gameEngine.screeny * 0.09  # высота кнопок, выше верхнего края поля
+        self.kn_w = (gameEngine.screenx - self.kn_x - self.kn_zazor * 10) / 11  # ширина кнопки в одном ряду
+        self.kn_shr = 36  # размер подписи на кнопке
+        self.kn_zalivka = (118, 196, 216)  # светлая заливка, чтобы кнопки не сливались с полем
+        self.kn_ramka = (245, 252, 255)  # светлая рамка рабочих кнопок
+        self.kn_tekst = (8, 28, 40)  # тёмная подпись на светлой кнопке
+        x = self.kn_x  # левый край следующей кнопки
+        self.button_izmenit = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\button1.png')  # ввод маршрута точками
+        x += self.kn_w + self.kn_zazor
+        self.button_reduce = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\reduse.png')  # медленнее
+        x += self.kn_w + self.kn_zazor
+        self.button_increase = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\increase.png')  # быстрее
+        x += self.kn_w + self.kn_zazor
+        self.button_levo = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\levo.png')  # поворот влево
+        x += self.kn_w + self.kn_zazor
+        self.button_pravo = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\pravo.png')  # поворот вправо
+        x += self.kn_w + self.kn_zazor
+        self.button_kurs = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\button1.png')  # ввод курса
+        x += self.kn_w + self.kn_zazor
+        self.button_skorost = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\button1.png')  # ввод скорости
+        x += self.kn_w + self.kn_zazor
+        self.button_visota = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\button1.png')  # ввод высоты
+        x += self.kn_w + self.kn_zazor
+        self.button_marshrut = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\button1.png')  # возврат на маршрут к своей цели
+        x += self.kn_w + self.kn_zazor
+        self.button_ozhidanie = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\button1.png')  # увод на овал
+        x += self.kn_w + self.kn_zazor
+        self.button_exit = Image(x, 5, self.kn_w, self.kn_h, self.display, 'image\\bsxod.PNG')  # выход в меню
         self.risuet_marshrut = False  # идёт ли расстановка точек
         self.chernovik = []  # точки до правого клика
         self.vvod = ""  # какая плашка открыта: visota, kurs, skorost или пусто
@@ -548,6 +564,29 @@ class GameScene(Class.Scene):
             return "letit"
         return "poteryan"
 
+    # Рисует плашку кнопки и подпись по центру. stroki — строки подписи.
+    def __render_knopku(self, knopka, shirina, vysota, stroki, razmer, zalivka, ramka, tekst):
+        pygame.draw.rect(self.display, zalivka, (knopka.x, knopka.y, shirina, vysota))
+        pygame.draw.rect(self.display, ramka, (knopka.x, knopka.y, shirina, vysota), 3)
+        cx = knopka.x + shirina / 2  # центр подписи по X
+        shag = razmer + 2  # шаг между строками подписи
+        y0 = knopka.y + vysota / 2 - shag * (len(stroki) - 1) / 2  # центр первой строки
+        for i in range(len(stroki)):
+            Figyrs.print_text(self.display, cx, y0 + i * shag, razmer, tekst, stroki[i])
+
+    # Рисует рабочие кнопки одним цветом, светлее поля.
+    def __render_knopki(self):
+        self.__render_knopku(self.button_izmenit, self.kn_w, self.kn_h, ["Изменить", "маршрут"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_reduce, self.kn_w, self.kn_h, ["Уменьшить", "скорость"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_increase, self.kn_w, self.kn_h, ["Увеличить", "скорость"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_levo, self.kn_w, self.kn_h, ["Повернуть", "налево"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_pravo, self.kn_w, self.kn_h, ["Повернуть", "направо"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_kurs, self.kn_w, self.kn_h, ["Курс"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_skorost, self.kn_w, self.kn_h, ["Скорость"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_visota, self.kn_w, self.kn_h, ["Высота"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_marshrut, self.kn_w, self.kn_h, ["Маршрут"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+        self.__render_knopku(self.button_ozhidanie, self.kn_w, self.kn_h, ["Ожидание"], self.kn_shr, self.kn_zalivka, self.kn_ramka, self.kn_tekst)
+
     # Рисует поле, зоны, кнопки, аэропорт, самолёты и итог раунда.
     def render(self):
         self.__render_pole()
@@ -557,26 +596,9 @@ class GameScene(Class.Scene):
         self.display.set_clip(None)
 
         self.__render_button_airplanes()
-
+        self.__render_knopki()
         self.button_exit.render()
-        self.button_pravo.render()
-        self.button_levo.render()
-        self.button_increase.render()
-        self.button_reduce.render()
-        self.button_kurs.render()
-        self.button_skorost.render()
-        self.button_visota.render()
-        self.button_marshrut.render()
-        self.button_ozhidanie.render()
-        self.button_izmenit.render()
         self.__render_chernovik()
-        podpis_y = self.kn_h / 2  # середина подписи на кнопке
-        Figyrs.print_text(self.display, self.button_kurs.x + self.kn_w / 2, podpis_y, 22, (0, 0, 0), "Курс")
-        Figyrs.print_text(self.display, self.button_skorost.x + self.kn_w / 2, podpis_y, 22, (0, 0, 0), "Скорость")
-        Figyrs.print_text(self.display, self.button_visota.x + self.kn_bolshaya / 2, podpis_y, 22, (0, 0, 0), "Высота")
-        Figyrs.print_text(self.display, self.button_marshrut.x + self.kn_bolshaya / 2, podpis_y, 22, (0, 0, 0), "Маршрут")
-        Figyrs.print_text(self.display, self.button_izmenit.x + self.kn_bolshaya / 2, podpis_y, 22, (0, 0, 0), "Изменить маршрут")
-        Figyrs.print_text(self.display, self.button_ozhidanie.x + self.kn_bolshaya / 2, self.button_ozhidanie.y + self.gameEngine.screeny * 0.0225, 18, (0, 0, 0), "Ожидание")
         Figyrs.print_text(self.display, self.gameEngine.screenx * 0.45, self.gameEngine.screeny * 0.12, 20, (0, 0, 0), f"Столкновение, если разница высот < {VISOTA_SBLIGENIA_AIRPLANE} м")
         Figyrs.print_text(self.display, self.gameEngine.screenx * 0.45, self.gameEngine.screeny * 0.15, 20, (0, 0, 0), f"Ветер, если разница высот < {Tyrbylentnost.VISOTA_SLOIA} м")
         Figyrs.print_text(self.display, self.gameEngine.screenx * 0.45, self.gameEngine.screeny * 0.18, 20, (0, 0, 0), f"Интервал {INTERVAL_PIKSEL} пикселей, если разница высот < {VISOTA_SBLIGENIA_AIRPLANE} м")
