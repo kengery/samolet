@@ -29,6 +29,21 @@ VTOROY_SEK = 4  # секунды прямого полёта, когда нос 
 OZHID_ZAHVAT = 36  # пиксели: борт уже на овале и дальше держит касательную
 
 
+# Угол полёта по модулю 360: −90 становится 270 и не бывает меньше 0.
+def modul_ugla(ugol):
+    return ugol % 360
+
+
+# Курс формуляра: 0 вверх, 90 вправо. Не меньше 0 и не больше 360.
+def krug_kursa(ugol):
+    ugol = 90 - ugol  # из угла полёта, где 0 вправо
+    if ugol < 0:
+        ugol = ugol + 360
+    if ugol > 360:
+        ugol = ugol - 360
+    return ugol
+
+
 @dataclass
 # Самолёт: полёт, топливо, команды курса и скорости.
 class airplane:
@@ -55,7 +70,7 @@ class airplane:
         self.dy=dy  # высота спрайта
 
         self.name=name  # имя рейса
-        self.angle=angle  # курс в градусах
+        self.angle=modul_ugla(angle)  # курс в градусах, от 0 до 360 (в модуле чтоб не уходил в минус)
         self.speed=speed  # скорость, пиксели за кадр
 
         self.speed_min=speed_min  # минимальная скорость
@@ -90,8 +105,6 @@ class airplane:
         self.turb_t0=0  # момент захода, секунды
         self.turb_napravlenie=0  # градусы сноса зоны
         self.turb_skorost=0  # скорость сноса, всегда 1 пиксель за кадр; столько же секунд длится возврат
-        self.veter_ugol = 0  # направление встречного ветра полосы, градусы
-        self.veter_sila = 0  # снос этого ветра, пиксели за кадр; у чужого 0
         self.turb_visota0=0  # высота в момент захода
         self.turb_visota_na_15=0  # высота после падения, с неё идёт возврат
         self.turb_zameren_15=False  # высота на 1.5 с уже снята
@@ -159,6 +172,7 @@ class airplane:
 
     # Рисует ромб или квадрат, формуляр, линию курса и след из последних 150 точек.
     def render(self):
+        self.angle = modul_ugla(self.angle)
         if self.nash == False:
             cvet_teksta = CVET_CHUZHOY  # формуляр чужого
         else:
@@ -491,14 +505,7 @@ class airplane:
         t2x, t2y = pts[-1]  # конец последней дуги
         return pts, (t2x, t2y, hvost_ugol)
 
-    # Сдвиг встречного ветра за кадр: (по X, в ту же сторону, что sin курса).
-    def __sdvig_vetra(self):
-        if self.veter_sila == 0:
-            return 0, 0
-        rad = math.radians(self.veter_ugol)  # ветер в радианах
-        return self.veter_sila * math.cos(rad), self.veter_sila * math.sin(rad)
-
-    # Точки обычной линии курса от (cx, cy) с заданным курсом. Не длиннее VEKTOR_KADROV. Ветер полосы входит, снос турбулентности нет.
+    # Точки обычной линии курса от (cx, cy) с заданным курсом. Не длиннее VEKTOR_KADROV. Снос турбулентности нет.
     def __tochki_kursa(self, cx, cy, angle, avto):
         tochki = [(cx, cy)]  # точки линии
         if self.na_v_hod == True:
@@ -512,9 +519,8 @@ class airplane:
                 angle = self.__dovorot(cx, cy, angle)
             rad = math.radians(angle)  # курс шага в радианах
             shag = self.piksel_kadra()  # пиксели этого кадра линии
-            vx, vy = self.__sdvig_vetra()  # снос ветра полосы за этот кадр
-            nx = cx + shag * math.cos(rad) + vx  # следующий X
-            ny = cy - shag * math.sin(rad) - vy  # следующий Y
+            nx = cx + shag * math.cos(rad)  # следующий X
+            ny = cy - shag * math.sin(rad)  # следующий Y
             if self.na_v_hod == True:
                 if self.__v_pole(nx, ny) == False:
                     tochki.append(self.__vhod_v_pole(cx, cy, nx, ny))
@@ -535,9 +541,8 @@ class airplane:
             angle = angle + KRUG_GRAD * self.krug_znak
             rad = math.radians(angle)  # курс шага в радианах
             shag = self.piksel_kadra()  # пиксели этого кадра
-            vx, vy = self.__sdvig_vetra()  # снос ветра полосы за этот кадр
-            cx = cx + shag * math.cos(rad) + vx
-            cy = cy - shag * math.sin(rad) - vy
+            cx = cx + shag * math.cos(rad)
+            cy = cy - shag * math.sin(rad)
             tochki.append((cx, cy))
         return tochki
 
@@ -577,7 +582,7 @@ class airplane:
         for tx, ty in self.tochki_marshruta:
             pygame.draw.circle(self.display, cvet, (tx, ty), 4)  # точка клика
 
-    # Линия не длиннее VEKTOR_KADROV кадров. На краю аэропорта или на рамке проёма обрывается. Ветер полосы в ней есть.
+    # Линия не длиннее VEKTOR_KADROV кадров. На краю аэропорта или на рамке проёма обрывается.
     def __render_vektor(self):
         if self.nash == False:
             cvet = (0, 70, 75)  # линия чужого тусклее
@@ -623,9 +628,11 @@ class airplane:
             tekst = tekst + " " + zadana
         return tekst
 
-    # Три цифры курса носа: 0 вправо, рост против часовой.
+    # Три цифры курса носа: 0 вверх, 90 вправо.
     def kurs_text(self):
-        kurs = int(round(self.angle % 360)) % 360  # куда смотрит нос, 0–359
+        kurs = int(round(krug_kursa(self.angle)))  # куда смотрит нос, 0–360
+        if kurs == 360:
+            kurs = 0
         return f"{kurs:03d}"
 
     # Пиксели за кадр: меньше, чем speed, км/ч от этого не меняются.
@@ -801,9 +808,8 @@ class airplane:
                 angle = angle - KRUG_GRAD
             rad = math.radians(angle)  # курс шага в радианах
             shag = self.piksel_kadra()  # пиксели этого кадра
-            vx, vy = self.__sdvig_vetra()  # снос ветра полосы за этот кадр
-            cx = cx + shag * math.cos(rad) + vx
-            cy = cy - shag * math.sin(rad) - vy
+            cx = cx + shag * math.cos(rad)
+            cy = cy - shag * math.sin(rad)
             tochki.append((cx, cy))
         return tochki
 
@@ -855,7 +861,7 @@ class airplane:
         self.avtopilot = False
         self.__steret_marshrut()
         self.ozhidanie = False
-        grad = grad % 360  # круг 0..360
+        grad = krug_kursa(grad)  # с плашки 0 вверх и 90 вправо, внутри прежний угол
         err = self.__raznica_kursa(self.angle, grad)  # кратчайший доворот
         if abs(err) < 0.01:
             return True
@@ -1015,6 +1021,7 @@ class airplane:
 
     # Двигает самолёт за кадр: курс, скорость, высота, снос, топливо.
     def move(self):
+        self.angle = modul_ugla(self.angle)
         if self.ushel == True:
             return
         if self.benzin<=0:
@@ -1142,6 +1149,7 @@ class airplane:
                 self.angle = self.__dovorot(cx, cy, self.angle)
             self.camolet.set_angle(self.angle)
 
+        self.angle = modul_ugla(self.angle)
         angle_rad = math.radians(self.angle)  # курс в радианах для cos/sin
 
         # Рассчитываем смещение по осям
@@ -1152,9 +1160,6 @@ class airplane:
             snos_rad = math.radians(self.turb_napravlenie)  # направление сноса в радианах
             dx = dx + self.turb_skorost * sdvig * math.cos(snos_rad)  # снос по X
             dy = dy + self.turb_skorost * sdvig * math.sin(snos_rad)  # снос по Y
-        vx, vy = self.__sdvig_vetra()  # встречный ветер полосы, отдельно от турбулентности
-        dx = dx + vx
-        dy = dy + vy
 
         # Новые координаты
         self.x = self.x + dx

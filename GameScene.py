@@ -34,7 +34,6 @@ POLOSA_VIS_MIN = 600  # нижняя высота посадки, метры
 POLOSA_VIS_MAX = 900  # верхняя высота посадки, метры
 POSADKA_DALI = 400  # пиксели до центра аэропорта: здесь высота сильно падает
 POSADKA_SKOROST = 75  # пиксели до центра аэропорта: здесь скорость идёт к минимуму
-VETER_PIKSEL = 0.2  # снос встречного ветра, пиксели за кадр
 VTOROY_NAD = 300  # метры набора над коридором посадки на втором круге
 OZHID_SDVIG = 220  # пиксели центра овала влево или вправо от аэропорта
 OZHID_A = 120  # полуось овала по X, пиксели
@@ -391,14 +390,6 @@ class GameScene(Class.Scene):
     def __privyazat_aeroport(self, plane):
         plane.set_aeroport(self.circle_x, self.circle_y, self.circle_radiusx, self.circle_radiusy)
         plane.set_polosa(self.polosa_kurs, POLOSA_DLINA, POLOSA_SHIRINA)
-
-    # Встречный ветер полосы своему борту. Чужой его не получает.
-    def __dat_veter(self, plane):
-        if plane.nash == False:
-            plane.veter_sila = 0
-            return
-        plane.veter_ugol = (self.polosa_kurs + 180) % 360
-        plane.veter_sila = VETER_PIKSEL
 
     # True, если свой борт ещё летит: не сел, не разбился и не потерян.
     def __eshche_letit(self, plane):
@@ -1185,7 +1176,6 @@ class GameScene(Class.Scene):
         plane.svoy_vyhod = None
         if nash == True:
             self.__naznachit_cel(plane)
-        self.__dat_veter(plane)
         self.airplanes.append(plane)
         self.__dobavit_tablichku(plane)
         self.__uplotnit_tablichki()
@@ -1283,7 +1273,6 @@ class GameScene(Class.Scene):
                 for j in nn.v_hody:
                     if j.id == s.v_hod:
                         s.set_v_hod(j.storona, j.a, j.b, self.pole_x, self.pole_y, self.pole_x2, self.pole_y2)
-            self.__dat_veter(s)
             self.airplanes.append(s)
 
         self.v_hody = nn.v_hody
