@@ -15,9 +15,9 @@
       "speed_max": 4,
       "angle": 15,
       "benzin": 1500,
-      "visota_airplane": 610,
+      "visota_airplane": 5000,
       "visota_min": 305,
-      "visota_max": 3048
+      "visota_max": 15000
     },
     {
       "x": 1280,
@@ -31,9 +31,9 @@
       "speed_max": 4,
       "angle": 200,
       "benzin": 1500,
-      "visota_airplane": 1830,
+      "visota_airplane": 10000,
       "visota_min": 305,
-      "visota_max": 3048
+      "visota_max": 15000
     }
   ],
   "tyrbylentnosts": [

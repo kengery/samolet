@@ -65,9 +65,9 @@ class new_game_file:
             speed_max=plane['speed_max'],
             angle=plane['angle'],
             benzin=plane['benzin'],
-            visota_airplane=plane.get('visota_airplane', plane.get('altitude', 914)),
+            visota_airplane=plane.get('visota_airplane', plane.get('altitude', 5000)),
             visota_min=plane.get('visota_min', plane.get('altitude_min', 305)),
-            visota_max=plane.get('visota_max', plane.get('altitude_max', 3048)),
+            visota_max=plane.get('visota_max', plane.get('altitude_max', 15000)),
             nash=plane.get('nash', True),
             v_hod=plane.get('v_hod')) for plane in data['airplanes']]
 

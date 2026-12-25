@@ -12,9 +12,9 @@
       "speed_max": 4,
       "angle": 320,
       "benzin": 1500,
-      "visota_airplane": 610,
+      "visota_airplane": 5000,
       "visota_min": 305,
-      "visota_max": 3048,
+      "visota_max": 15000,
       "v_hod": "verh"
     },
     {
@@ -29,9 +29,9 @@
       "speed_max": 3,
       "angle": 200,
       "benzin": 1500,
-      "visota_airplane": 1219,
+      "visota_airplane": 7500,
       "visota_min": 305,
-      "visota_max": 3048
+      "visota_max": 15000
     },
     {
       "x": 1514,
@@ -45,9 +45,9 @@
       "speed_max": 3,
       "angle": 150,
       "benzin": 1500,
-      "visota_airplane": 1829,
+      "visota_airplane": 10000,
       "visota_min": 305,
-      "visota_max": 3048,
+      "visota_max": 15000,
       "v_hod": "pravo"
     },
     {
@@ -62,9 +62,9 @@
       "speed_max": 3,
       "angle": 30,
       "benzin": 1500,
-      "visota_airplane": 2438,
+      "visota_airplane": 12500,
       "visota_min": 305,
-      "visota_max": 3048
+      "visota_max": 15000
     },
     {
       "x": 400,
@@ -78,9 +78,9 @@
       "speed_max": 4,
       "angle": 0,
       "benzin": 1500,
-      "visota_airplane": 3048,
+      "visota_airplane": 15000,
       "visota_min": 305,
-      "visota_max": 3048,
+      "visota_max": 15000,
       "nash": false
     },
     {
@@ -95,9 +95,9 @@
       "speed_max": 4,
       "angle": 180,
       "benzin": 1500,
-      "visota_airplane": 400,
+      "visota_airplane": 5000,
       "visota_min": 305,
-      "visota_max": 3048,
+      "visota_max": 15000,
       "nash": false
     }
   ],

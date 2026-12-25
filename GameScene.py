@@ -27,11 +27,15 @@ REAL_CHUZHIH = 2  # чужих одновременно на экране
 REAL_PAUZA = 8  # секунды между появлениями
 REAL_LUCH = 400  # пиксели входа, которые не должны пересечь запретную зону
 REAL_OKNO = 160  # длина проёма вдоль рамки
-REAL_VYSOTY = (610, 1220, 1830, 2440, 3040)  # слои высоты новых рейсов, метры
+REAL_VYSOTY = (5000, 7500, 10000, 12500, 15000)  # слои высоты новых рейсов, метры
+POLE_KM_X = 400  # запад–восток поля, километры
+POLE_KM_Y = 200  # север–юг поля на экране, километры
+VISOTA_KREYSER_MIN = 5000  # низ крейсерского слоя, метры
+VISOTA_KREYSER_MAX = 15000  # верх крейсерского слоя, метры
 POLOSA_DLINA = 150  # длина прямоугольника полосы вдоль курса, пиксели
 POLOSA_SHIRINA = 40  # ширина прямоугольника полосы, пиксели
-POLOSA_VIS_MIN = 600  # нижняя высота посадки, метры
-POLOSA_VIS_MAX = 900  # верхняя высота посадки, метры
+POLOSA_VIS_MIN = 5000  # высота посадки, метры
+POLOSA_VIS_MAX = 5000  # высота посадки, метры
 POSADKA_DALI = 400  # пиксели до центра аэропорта: здесь высота сильно падает
 POSADKA_SKOROST = 75  # пиксели до центра аэропорта: здесь скорость идёт к минимуму
 VTOROY_NAD = 300  # метры набора над коридором посадки на втором круге
@@ -327,7 +331,7 @@ class GameScene(Class.Scene):
                 blizhe = kray
         return blizhe[1]
 
-    # Аэропорт принимает борт с любой стороны: высота 600–900 м.
+    # Аэропорт принимает борт с любой стороны: высота 5000 м.
     def __polosa_prinimaet(self, plane):
         if plane.visota_airplane < POLOSA_VIS_MIN or plane.visota_airplane > POLOSA_VIS_MAX:
             return False
@@ -365,6 +369,32 @@ class GameScene(Class.Scene):
         if self.pole_x < x < self.pole_x2 and self.pole_y < self.circle_y < self.pole_y2:
             return x, self.circle_y
         return self.circle_x + OZHID_SDVIG, self.circle_y
+
+    # Километры на один пиксель по ширине поля.
+    def km_na_piksel_x(self):
+        shirina = self.pole_x2 - self.pole_x  # ширина поля, пиксели
+        if shirina <= 0:
+            return 0
+        return POLE_KM_X / shirina
+
+    # Километры на один пиксель по высоте поля на экране.
+    def km_na_piksel_y(self):
+        vysota = self.pole_y2 - self.pole_y  # высота поля, пиксели
+        if vysota <= 0:
+            return 0
+        return POLE_KM_Y / vysota
+
+    # Километры по карте из смещения в пикселях.
+    def piksel_v_km(self, dx, dy):
+        return (dx * self.km_na_piksel_x(), dy * self.km_na_piksel_y())
+
+    # Пиксели поля из километров по карте.
+    def km_v_piksel(self, km_x, km_y):
+        kx = self.km_na_piksel_x()  # км в пикселе по X
+        ky = self.km_na_piksel_y()  # км в пикселе по Y
+        px = 0 if kx == 0 else km_x / kx
+        py = 0 if ky == 0 else km_y / ky
+        return (px, py)
 
     # Четыре угла прямоугольника полосы: длинная сторона по курсу носа.
     def __ugoly_polosy(self):
@@ -590,9 +620,7 @@ class GameScene(Class.Scene):
         self.__render_knopki()
         self.button_exit.render()
         self.__render_chernovik()
-        Figyrs.print_text(self.display, self.gameEngine.screenx * 0.45, self.gameEngine.screeny * 0.12, 20, (0, 0, 0), f"Столкновение, если разница высот < {VISOTA_SBLIGENIA_AIRPLANE} м")
-        Figyrs.print_text(self.display, self.gameEngine.screenx * 0.45, self.gameEngine.screeny * 0.15, 20, (0, 0, 0), f"Ветер, если разница высот < {Tyrbylentnost.VISOTA_SLOIA} м")
-        Figyrs.print_text(self.display, self.gameEngine.screenx * 0.45, self.gameEngine.screeny * 0.18, 20, (0, 0, 0), f"Интервал {INTERVAL_PIKSEL} пикселей, если разница высот < {VISOTA_SBLIGENIA_AIRPLANE} м")
+        Figyrs.print_text_left(self.display, self.pole_x + 8, self.pole_y + 16, 20, (220, 230, 235), f"Поле {POLE_KM_X}×{POLE_KM_Y} км")
         if self.rezhim == "real":
             Figyrs.print_text(self.display, 480, 130, 22, (220, 230, 235), f"Выполнено {self.vypolneno} из {self.zadach}")
         self.__render_vvod()
@@ -1168,7 +1196,7 @@ class GameScene(Class.Scene):
             return False
         storona, x, y, angle = mesto
         speed = random.uniform(1.75, 2.25)  # скорость около оптимальной
-        plane = airplane.airplane(x, y, 32.3, 32.3, self.display, 'image\\camolet2.png', imya, speed, 0.5, 4, angle, 1500, visota, 305, 3048, nash, None)
+        plane = airplane.airplane(x, y, 32.3, 32.3, self.display, 'image\\camolet2.png', imya, speed, 0.5, 4, angle, 1500, visota, 305, VISOTA_KREYSER_MAX, nash, None)
         self.__privyazat_aeroport(plane)
         plane.voshel = False
         plane.storona_vhoda = storona
@@ -1321,7 +1349,7 @@ class GameScene(Class.Scene):
                                   self.display, 'image\\camolet2.png', f"Рейс{n}",
                                   (self.speed_min + self.speed_max) / 2,
                                   self.speed_min, self.speed_max, self.angle,
-                                  1500, 914, 305, 3048)
+                                  1500, VISOTA_KREYSER_MIN, 305, VISOTA_KREYSER_MAX)
             self.airplanes.append(s)
 
 
